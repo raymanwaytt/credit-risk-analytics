@@ -1,6 +1,4 @@
-with source as (
-    select * from {{ source('bronze', 'credit_decisions') }}
-),
+with source as ( select * from {{ source('bronze', 'credit_decisions') }}),
 
 renamed as (
     select

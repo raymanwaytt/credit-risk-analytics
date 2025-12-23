@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: int_loan_payments_aggregated
+    description: Loan-level aggregation of payments vs schedule with delinquency calculations
+    
+  - name: int_customer_loan_history
+    description: Customer-level aggregation of all loan activity and behavior metrics

@@ -1,0 +1,300 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Cleaned and standardized customer identity data
+    columns:
+      - name: customer_id
+        description: Unique identifier for each customer
+        tests:
+          - unique
+          - not_null
+      - name: phone_number
+        description: Customer phone number (unique)
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: Customer email address
+      - name: bvn
+        description: Bank Verification Number (11 digits)
+      - name: kyc_level
+        description: KYC verification level (0=unverified, 3=fully verified)
+        tests:
+          - accepted_values:
+              values: [0, 1, 2, 3]
+      - name: customer_status
+        description: Current account status
+        tests:
+          - accepted_values:
+              values: ['active', 'blocked', 'suspended']
+      - name: customer_created_at
+        description: Account creation timestamp
+        tests:
+          - not_null
+
+  - name: stg_customer_profiles
+    description: Customer demographic and profile information with calculated fields
+    columns:
+      - name: customer_id
+        description: Foreign key to customers
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: first_name
+        description: Customer first name
+      - name: last_name
+        description: Customer last name
+      - name: full_name
+        description: Concatenated full name
+      - name: gender
+        description: Customer gender
+        tests:
+          - accepted_values:
+              values: ['Male', 'Female']
+      - name: date_of_birth
+        description: Date of birth
+        tests:
+          - not_null
+      - name: age_years
+        description: Calculated age in years
+      - name: state
+        description: State of residence
+        tests:
+          - accepted_values:
+              values: ['Lagos', 'Abuja', 'Oyo', 'Rivers', 'Ogun', 'Delta', 'Anambra', 'Kano']
+      - name: occupation
+        description: Customer occupation
+      - name: monthly_income
+        description: Self-reported monthly income
+      - name: income_bracket
+        description: Categorized income range
+      - name: profile_updated_at
+        description: Last profile update timestamp
+
+  - name: stg_loan_applications
+    description: Cleaned loan application data
+    columns:
+      - name: application_id
+        description: Unique application identifier
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Foreign key to customers
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: requested_amount
+        description: Loan amount requested
+        tests:
+          - not_null
+      - name: requested_tenure_months
+        description: Requested loan tenure in months
+        tests:
+          - accepted_values:
+              values: [1, 3, 6, 12]
+      - name: loan_purpose
+        description: Purpose of the loan
+        tests:
+          - accepted_values:
+              values: ['business', 'rent', 'school_fees', 'medical', 'emergency']
+      - name: application_channel
+        description: Channel through which application was submitted
+        tests:
+          - accepted_values:
+              values: ['app', 'ussd', 'agent']
+      - name: application_status
+        description: Current application status
+        tests:
+          - accepted_values:
+              values: ['approved', 'rejected']
+      - name: application_timestamp
+        description: When application was submitted
+        tests:
+          - not_null
+
+  - name: stg_credit_decisions
+    description: Credit model decisions for each application
+    columns:
+      - name: decision_id
+        description: Unique decision identifier
+        tests:
+          - unique
+          - not_null
+      - name: application_id
+        description: Foreign key to applications (1:1 relationship)
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_loan_applications')
+              field: application_id
+      - name: decision
+        description: Final credit decision
+        tests:
+          - accepted_values:
+              values: ['approved', 'rejected']
+      - name: credit_score
+        description: Model-generated credit score
+        tests:
+          - not_null
+      - name: risk_band
+        description: Risk classification based on credit score
+        tests:
+          - accepted_values:
+              values: ['low', 'medium', 'high']
+      - name: model_version
+        description: Version of credit model used
+      - name: decision_timestamp
+        description: When decision was made
+
+  - name: stg_loans
+    description: Disbursed loans with calculated payment fields
+    columns:
+      - name: loan_id
+        description: Unique loan identifier
+        tests:
+          - unique
+          - not_null
+      - name: application_id
+        description: Foreign key to applications
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_loan_applications')
+              field: application_id
+      - name: customer_id
+        description: Foreign key to customers
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: principal_amount
+        description: Loan principal amount
+        tests:
+          - not_null
+      - name: interest_rate
+        description: Flat interest rate
+      - name: tenure_months
+        description: Loan tenure in months
+      - name: total_repayment_amount
+        description: Total amount to be repaid (principal + interest)
+      - name: total_interest_amount
+        description: Total interest to be paid
+      - name: monthly_payment_amount
+        description: Calculated monthly payment
+      - name: loan_status
+        description: Current loan status
+      - name: disbursement_timestamp
+        description: When loan was disbursed
+        tests:
+          - not_null
+      - name: maturity_date
+        description: Loan maturity date
+      - name: loan_age_days
+        description: Number of days since disbursement
+
+  - name: stg_repayment_schedule
+    description: Expected repayment schedule for each loan with DPD calculations
+    columns:
+      - name: schedule_id
+        description: Unique schedule entry identifier
+        tests:
+          - unique
+          - not_null
+      - name: loan_id
+        description: Foreign key to loans
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_loans')
+              field: loan_id
+      - name: installment_number
+        description: Installment sequence number
+      - name: due_date
+        description: Payment due date
+      - name: principal_due
+        description: Principal portion due
+      - name: interest_due
+        description: Interest portion due
+      - name: total_due
+        description: Total amount due for this installment
+      - name: is_overdue
+        description: Boolean indicating if payment is past due
+      - name: days_past_due
+        description: Number of days past due date (0 if not overdue)
+
+  - name: stg_payments
+    description: Actual customer payments received
+    columns:
+      - name: payment_id
+        description: Unique payment identifier
+        tests:
+          - unique
+          - not_null
+      - name: loan_id
+        description: Foreign key to loans
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_loans')
+              field: loan_id
+      - name: payment_amount
+        description: Amount paid
+        tests:
+          - not_null
+      - name: payment_channel
+        description: Channel through which payment was made
+        tests:
+          - accepted_values:
+              values: ['wallet', 'transfer', 'ussd', 'card']
+      - name: payment_status
+        description: Payment status
+        tests:
+          - accepted_values:
+              values: ['success', 'failed', 'pending']
+      - name: payment_reference
+        description: Payment reference number
+      - name: payment_timestamp
+        description: When payment was made
+        tests:
+          - not_null
+
+  - name: stg_ledger_entries
+    description: Double-entry accounting ledger with credit/debit split
+    columns:
+      - name: entry_id
+        description: Unique ledger entry identifier
+        tests:
+          - unique
+          - not_null
+      - name: loan_id
+        description: Foreign key to loans
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_loans')
+              field: loan_id
+      - name: entry_type
+        description: Type of entry (credit or debit)
+        tests:
+          - accepted_values:
+              values: ['credit', 'debit']
+      - name: account_name
+        description: Account being affected
+      - name: entry_amount
+        description: Entry amount
+      - name: credit_amount
+        description: Amount if credit entry, 0 otherwise
+      - name: debit_amount
+        description: Amount if debit entry, 0 otherwise
+      - name: entry_timestamp
+        description: When entry was created

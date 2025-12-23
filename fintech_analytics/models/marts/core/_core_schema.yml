@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: Customer dimension with profile and lifetime metrics
+    columns:
+      - name: customer_key
+        description: Surrogate key for customer dimension
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Natural key - unique customer identifier
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    description: Date dimension covering 2022-2025
+    columns:
+      - name: date_key
+        description: Integer date key (YYYYMMDD format)
+        tests:
+          - unique
+          - not_null
+      - name: date_actual
+        description: Actual date value
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_loan
+    description: Loan dimension with product and performance attributes
+    columns:
+      - name: loan_key
+        description: Surrogate key for loan dimension
+        tests:
+          - unique
+          - not_null
+      - name: loan_id
+        description: Natural key - unique loan identifier
+        tests:
+          - unique
+          - not_null
