@@ -1,0 +1,65 @@
+name: 'fintech_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'fintech_analytics'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  fintech_analytics:
+    +materialized: view
+    +post-hook:
+      - "{{ log('Model ' ~ this ~ ' built successfully at ' ~ run_started_at, info=True) }}"
+    
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ['staging']
+      
+    intermediate:
+      +materialized: ephemeral
+      +schema: intermediate
+      +tags: ['intermediate']
+      
+    marts:
+      core:
+        +materialized: table
+        +schema: core
+        +tags: ['core', 'mart']
+        
+      analytics:
+        +materialized: table
+        +schema: analytics
+        +tags: ['analytics', 'mart']
+        
+      data_quality:
+        +materialized: view
+        +schema: data_quality
+        +tags: ['data_quality']
+
+snapshots:
+  fintech_analytics:
+    +target_schema: snapshots
+    +strategy: timestamp
+    +unique_key: customer_id
+    +updated_at: updated_at
+
+tests:
+  fintech_analytics:
+    +store_failures: true
+    +schema: test_failures
+
+vars:
+  current_date: "{{ modules.datetime.date.today() }}"
+  lookback_days: 365

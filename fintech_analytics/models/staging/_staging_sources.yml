@@ -1,0 +1,125 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Raw source data loaded from fintech OLTP system into the bronze schema (CSV))
+    database: credit_risk_analytics
+    schema: bronze
+    
+    tables:
+      - name: customers
+        description: Core customer identity table
+        columns:
+          - name: customer_id
+            description: Unique customer identifier
+            tests:
+              - unique
+              - not_null
+          - name: phone_number
+            tests:
+              - unique
+              - not_null
+          - name: created_at
+            tests:
+              - not_null
+          - name: status
+            tests:
+              - accepted_values:
+                  values: ['active', 'blocked', 'suspended']
+                  
+      - name: customer_profiles
+        description: Customer demographic and profile information
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 48, period: hour}
+        loaded_at_field: updated_at
+        columns:
+          - name: customer_id
+            tests:
+              - unique
+              - not_null
+              - relationships:
+                  to: source('bronze', 'customers')
+                  field: customer_id
+                  
+      - name: loan_applications
+        description: All loan application requests
+        columns:
+          - name: application_id
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            tests:
+              - not_null
+              - relationships:
+                  to: source('bronze', 'customers')
+                  field: customer_id
+          - name: requested_amount
+            tests:
+              - not_null
+          - name: channel
+            tests:
+              - accepted_values:
+                  values: ['app', 'ussd', 'agent']
+                  
+      - name: credit_decisions
+        columns:
+          - name: decision_id
+            tests:
+              - unique
+              - not_null
+          - name: application_id
+            tests:
+              - unique
+              - not_null
+              - relationships:
+                  to: source('bronze', 'loan_applications')
+                  field: application_id
+                  
+      - name: loans
+        columns:
+          - name: loan_id
+            tests:
+              - unique
+              - not_null
+          - name: application_id
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            tests:
+              - not_null
+              
+      - name: repayment_schedule
+        columns:
+          - name: schedule_id
+            tests:
+              - unique
+              - not_null
+          - name: loan_id
+            tests:
+              - not_null
+              - relationships:
+                  to: source('bronze', 'loans')
+                  field: loan_id
+                  
+      - name: payments
+        columns:
+          - name: payment_id
+            tests:
+              - unique
+              - not_null
+          - name: loan_id
+            tests:
+              - not_null
+              - relationships:
+                  to: source('bronze', 'loans')
+                  field: loan_id
+                  
+      - name: ledger_entries
+        columns:
+          - name: entry_id
+            tests:
+              - unique
+              - not_null
