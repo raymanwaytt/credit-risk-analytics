@@ -57,7 +57,8 @@ final as (
         h.approval_rate_pct,
         h.avg_days_between_loans,
         h.worst_dpd_ever,
-        
+        extract(day from h.customer_tenure) as customer_tenure_days,
+
         -- Customer segmentation
         case
             when h.total_loans = 0 then 'Never Borrowed'

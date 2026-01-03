@@ -100,7 +100,7 @@ final as (
         end as avg_days_between_loans,
         
         -- Customer tenure
-        current_date - c.customer_created_at as customer_tenure_days
+        current_date - c.customer_created_at as customer_tenure
         
     from customers c
     left join app_metrics am on c.customer_id = am.customer_id

@@ -25,8 +25,8 @@ sources:
           - name: status
             tests:
               - accepted_values:
-                  values: ['active', 'blocked', 'suspended']
-                  
+                  arguments:
+                    values: ['active', 'blocked', 'suspended']
       - name: customer_profiles
         description: Customer demographic and profile information
         freshness:
@@ -61,8 +61,9 @@ sources:
           - name: channel
             tests:
               - accepted_values:
-                  values: ['app', 'ussd', 'agent']
-                  
+                  arguments:
+                    values: ['app', 'ussd', 'agent']
+
       - name: credit_decisions
         columns:
           - name: decision_id

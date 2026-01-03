@@ -47,6 +47,7 @@ schedule_summary as (
 -- Combine
 final as (
     select
+        l.application_id,
         l.loan_id,
         l.customer_id,
         l.principal_amount,

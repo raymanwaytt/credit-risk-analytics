@@ -92,3 +92,227 @@ Runtime Error
 [0m14:26:14.925308 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000019A13962390>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000019A0CD84350>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000019A13914E10>]}
 [0m14:26:14.925308 [debug] [MainThread]: Flushing usage events
 [0m14:26:16.057061 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m11:35:34.185351 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014DEC419B90>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014DEC418750>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014DEC0DFF50>]}
+
+
+============================== 11:35:34.216497 | d432ad95-ab77-4214-9b3e-41f9f0384e73 ==============================
+[0m11:35:34.216497 [info ] [MainThread]: Running with dbt=1.10.17
+[0m11:35:34.216497 [debug] [MainThread]: running dbt with arguments {'partial_parse': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'send_anonymous_usage_stats': 'True', 'warn_error': 'None', 'cache_selected_only': 'False', 'target_path': 'None', 'use_colors': 'True', 'invocation_command': 'dbt init', 'log_format': 'default', 'version_check': 'True', 'introspect': 'True', 'debug': 'False', 'log_cache_events': 'False', 'fail_fast': 'False', 'no_print': 'None', 'use_experimental_parser': 'False', 'quiet': 'False', 'printer_width': '80', 'empty': 'None', 'log_path': 'logs', 'indirect_selection': 'eager', 'profiles_dir': 'C:\\Users\\User\\.dbt', 'static_parser': 'True', 'write_json': 'True'}
+[0m11:35:51.810024 [debug] [MainThread]: Starter project path: C:\Users\User\anaconda3\Lib\site-packages\dbt\include\starter_project
+[0m11:35:51.847297 [info ] [MainThread]: 
+Your new dbt project "sure" was created!
+
+For more information on how to configure the profiles.yml file,
+please consult the dbt documentation here:
+
+  https://docs.getdbt.com/docs/configure-your-profile
+
+One more thing:
+
+Need help? Don't hesitate to reach out to us via GitHub issues or on Slack:
+
+  https://community.getdbt.com/
+
+Happy modeling!
+
+[0m11:35:51.862310 [info ] [MainThread]: Setting up your profile.
+[0m11:37:32.395158 [error] [MainThread]: Encountered an error:
+
+[0m11:37:32.395158 [error] [MainThread]: Traceback (most recent call last):
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\cli\requires.py", line 178, in wrapper
+    result, success = func(*args, **kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\cli\requires.py", line 128, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\cli\main.py", line 483, in init
+    results = task.run()
+              ^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\task\init.py", line 346, in run
+    self.setup_profile(profile_name)
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\task\init.py", line 262, in setup_profile
+    self.create_profile_from_target(adapter, profile_name=profile_name)
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\task\init.py", line 179, in create_profile_from_target
+    self.create_profile_from_profile_template(profile_template, profile_name)
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\task\init.py", line 163, in create_profile_from_profile_template
+    target = self.generate_target_from_input(prompts, initial_target)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\task\init.py", line 129, in generate_target_from_input
+    target[key] = click.prompt(
+                  ^^^^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\click\termui.py", line 166, in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\click\termui.py", line 149, in prompt_func
+    raise Abort() from None
+click.exceptions.Abort
+
+[0m11:37:32.415731 [debug] [MainThread]: Command `dbt init` failed at 11:37:32.415731 after 118.51 seconds
+[0m11:37:32.417730 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014DE5874290>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014DEC497F90>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000014DEC497F50>]}
+[0m11:37:32.417730 [debug] [MainThread]: Flushing usage events
+[0m11:37:33.598236 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m11:37:47.047205 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000022403D19F10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000022403D18810>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000022403D19ED0>]}
+
+
+============================== 11:37:47.062835 | 6abb6a69-e55e-4862-b860-4a0016628446 ==============================
+[0m11:37:47.062835 [info ] [MainThread]: Running with dbt=1.10.17
+[0m11:37:47.062835 [debug] [MainThread]: running dbt with arguments {'partial_parse': 'True', 'write_json': 'True', 'send_anonymous_usage_stats': 'True', 'version_check': 'True', 'cache_selected_only': 'False', 'target_path': 'None', 'warn_error': 'None', 'invocation_command': 'dbt init fintech_analytics', 'log_format': 'default', 'use_colors': 'True', 'introspect': 'True', 'debug': 'False', 'log_cache_events': 'False', 'fail_fast': 'False', 'no_print': 'None', 'quiet': 'False', 'empty': 'None', 'printer_width': '80', 'use_experimental_parser': 'False', 'indirect_selection': 'eager', 'log_path': 'logs', 'profiles_dir': 'C:\\Users\\User\\.dbt', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'static_parser': 'True'}
+[0m11:37:47.121976 [info ] [MainThread]: A project called fintech_analytics already exists here.
+[0m11:37:47.121976 [debug] [MainThread]: Command `dbt init` succeeded at 11:37:47.121976 after 0.26 seconds
+[0m11:37:47.121976 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002247D164290>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000022403D4CC10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002247D447210>]}
+[0m11:37:47.121976 [debug] [MainThread]: Flushing usage events
+[0m11:37:49.138687 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m22:51:44.447234 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000152AFAFA850>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000152AFAF8A10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000152AFAF9AD0>]}
+
+
+============================== 22:51:44.450776 | 13cb4168-c6d7-49e2-b514-68a43eef25f9 ==============================
+[0m22:51:44.450776 [info ] [MainThread]: Running with dbt=1.10.17
+[0m22:51:44.462920 [debug] [MainThread]: running dbt with arguments {'partial_parse': 'True', 'profiles_dir': 'C:\\Users\\User\\.dbt', 'send_anonymous_usage_stats': 'True', 'warn_error': 'None', 'cache_selected_only': 'False', 'target_path': 'None', 'version_check': 'True', 'invocation_command': 'dbt init brr', 'log_format': 'default', 'use_colors': 'True', 'introspect': 'True', 'debug': 'False', 'log_cache_events': 'False', 'fail_fast': 'False', 'no_print': 'None', 'use_experimental_parser': 'False', 'quiet': 'False', 'printer_width': '80', 'empty': 'None', 'indirect_selection': 'eager', 'log_path': 'logs', 'write_json': 'True', 'static_parser': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])'}
+[0m22:51:44.520576 [debug] [MainThread]: Starter project path: C:\Users\User\anaconda3\Lib\site-packages\dbt\include\starter_project
+[0m22:51:44.555153 [info ] [MainThread]: 
+Your new dbt project "brr" was created!
+
+For more information on how to configure the profiles.yml file,
+please consult the dbt documentation here:
+
+  https://docs.getdbt.com/docs/configure-your-profile
+
+One more thing:
+
+Need help? Don't hesitate to reach out to us via GitHub issues or on Slack:
+
+  https://community.getdbt.com/
+
+Happy modeling!
+
+[0m22:51:44.557979 [info ] [MainThread]: Setting up your profile.
+[0m22:52:58.203116 [info ] [MainThread]: Profile brr written to C:\Users\User\.dbt\profiles.yml using target's profile_template.yml and your supplied values. Run 'dbt debug' to validate the connection.
+[0m22:52:58.208801 [debug] [MainThread]: Command `dbt init` succeeded at 22:52:58.208801 after 73.91 seconds
+[0m22:52:58.213781 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000152AFAF7F50>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000152A8FC4210>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000152A92A71D0>]}
+[0m22:52:58.221721 [debug] [MainThread]: Flushing usage events
+[0m22:53:00.314542 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m09:59:52.182028 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000026538E51C10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000026538E53350>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000026538E51F90>]}
+
+
+============================== 09:59:52.192032 | 3670e228-6b46-4f6b-ba49-e93867990faf ==============================
+[0m09:59:52.192032 [info ] [MainThread]: Running with dbt=1.11.2
+[0m09:59:52.194029 [debug] [MainThread]: running dbt with arguments {'partial_parse': 'True', 'static_parser': 'True', 'send_anonymous_usage_stats': 'True', 'warn_error': 'None', 'cache_selected_only': 'False', 'target_path': 'None', 'use_colors': 'True', 'invocation_command': 'dbt init fintech_analytics', 'log_format': 'default', 'version_check': 'True', 'introspect': 'True', 'debug': 'False', 'printer_width': '80', 'fail_fast': 'False', 'no_print': 'None', 'empty': 'None', 'use_experimental_parser': 'False', 'log_cache_events': 'False', 'quiet': 'False', 'log_path': 'logs', 'indirect_selection': 'eager', 'write_json': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'profiles_dir': 'C:\\Users\\User\\.dbt'}
+[0m09:59:52.252031 [debug] [MainThread]: Starter project path: C:\Users\User\anaconda3\Lib\site-packages\dbt\include\starter_project
+[0m09:59:52.285030 [info ] [MainThread]: 
+Your new dbt project "fintech_analytics" was created!
+
+For more information on how to configure the profiles.yml file,
+please consult the dbt documentation here:
+
+  https://docs.getdbt.com/docs/configure-your-profile
+
+One more thing:
+
+Need help? Don't hesitate to reach out to us via GitHub issues or on Slack:
+
+  https://community.getdbt.com/
+
+Happy modeling!
+
+[0m09:59:52.288037 [info ] [MainThread]: Setting up your profile.
+[0m10:03:01.249896 [error] [MainThread]: Encountered an error:
+
+[0m10:03:01.256892 [error] [MainThread]: Traceback (most recent call last):
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\cli\requires.py", line 182, in wrapper
+    result, success = func(*args, **kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\cli\requires.py", line 128, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\cli\main.py", line 483, in init
+    results = task.run()
+              ^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\task\init.py", line 346, in run
+    self.setup_profile(profile_name)
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\task\init.py", line 248, in setup_profile
+    if not self.check_if_can_write_profile(profile_name=profile_name):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\dbt\task\init.py", line 211, in check_if_can_write_profile
+    response = click.confirm(
+               ^^^^^^^^^^^^^^
+  File "C:\Users\User\anaconda3\Lib\site-packages\click\termui.py", line 245, in confirm
+    raise Abort() from None
+click.exceptions.Abort
+
+[0m10:03:01.274893 [debug] [MainThread]: Command `dbt init` failed at 10:03:01.272890 after 189.28 seconds
+[0m10:03:01.280898 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000026532244310>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000026538E5DB10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000026538DE34D0>]}
+[0m10:03:01.282891 [debug] [MainThread]: Flushing usage events
+[0m10:03:02.601891 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m18:47:38.758854 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002225CE10710>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002225CE11850>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002225CE102D0>]}
+
+
+============================== 18:47:38.771855 | ab7c16f6-37c1-4a9b-a445-1905489f9047 ==============================
+[0m18:47:38.771855 [info ] [MainThread]: Running with dbt=1.11.2
+[0m18:47:38.774861 [debug] [MainThread]: running dbt with arguments {'partial_parse': 'True', 'write_json': 'True', 'send_anonymous_usage_stats': 'True', 'warn_error': 'None', 'cache_selected_only': 'False', 'target_path': 'None', 'version_check': 'True', 'invocation_command': 'dbt init fintech_dev', 'log_format': 'default', 'use_colors': 'True', 'introspect': 'True', 'debug': 'False', 'log_cache_events': 'False', 'fail_fast': 'False', 'no_print': 'None', 'quiet': 'False', 'empty': 'None', 'printer_width': '80', 'use_experimental_parser': 'False', 'indirect_selection': 'eager', 'log_path': 'logs', 'profiles_dir': 'C:\\Users\\User\\.dbt', 'static_parser': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])'}
+[0m18:47:38.854914 [debug] [MainThread]: Starter project path: C:\Users\User\anaconda3\Lib\site-packages\dbt\include\starter_project
+[0m18:47:38.891908 [info ] [MainThread]: 
+Your new dbt project "fintech_dev" was created!
+
+For more information on how to configure the profiles.yml file,
+please consult the dbt documentation here:
+
+  https://docs.getdbt.com/docs/configure-your-profile
+
+One more thing:
+
+Need help? Don't hesitate to reach out to us via GitHub issues or on Slack:
+
+  https://community.getdbt.com/
+
+Happy modeling!
+
+[0m18:47:38.898937 [info ] [MainThread]: Setting up your profile.
+[0m18:50:42.887667 [info ] [MainThread]: Profile fintech_dev written to C:\Users\User\.dbt\profiles.yml using target's profile_template.yml and your supplied values. Run 'dbt debug' to validate the connection.
+[0m18:50:42.912693 [debug] [MainThread]: Command `dbt init` succeeded at 18:50:42.912693 after 184.34 seconds
+[0m18:50:42.914690 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002225CE89AD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000222562D4310>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002225CE48050>]}
+[0m18:50:42.916696 [debug] [MainThread]: Flushing usage events
+[0m18:50:45.475066 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m18:51:04.988946 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002D28F6E04D0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002D28F6E06D0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002D28F6E0310>]}
+
+
+============================== 18:51:04.997292 | 8b5174b4-83c2-4827-a22b-e42c03ce02e3 ==============================
+[0m18:51:04.997292 [info ] [MainThread]: Running with dbt=1.11.2
+[0m18:51:04.999295 [debug] [MainThread]: running dbt with arguments {'partial_parse': 'True', 'static_parser': 'True', 'send_anonymous_usage_stats': 'True', 'warn_error': 'None', 'cache_selected_only': 'False', 'target_path': 'None', 'version_check': 'True', 'invocation_command': 'dbt debug', 'log_format': 'default', 'use_colors': 'True', 'introspect': 'True', 'debug': 'False', 'printer_width': '80', 'fail_fast': 'False', 'no_print': 'None', 'quiet': 'False', 'use_experimental_parser': 'False', 'empty': 'None', 'log_cache_events': 'False', 'indirect_selection': 'eager', 'log_path': 'logs', 'profiles_dir': 'C:\\Users\\User\\.dbt', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'write_json': 'True'}
+[0m18:51:05.046299 [info ] [MainThread]: dbt version: 1.11.2
+[0m18:51:05.048297 [info ] [MainThread]: python version: 3.11.4
+[0m18:51:05.050298 [info ] [MainThread]: python path: C:\Users\User\anaconda3\python.exe
+[0m18:51:05.055295 [info ] [MainThread]: os info: Windows-10-10.0.22631-SP0
+[0m18:51:05.083299 [info ] [MainThread]: Error importing adapter: No module named 'dbt.adapters.bigquery'
+[0m18:51:05.279417 [info ] [MainThread]: Error importing adapter: No module named 'dbt.adapters.bigquery'
+[0m18:51:05.284411 [info ] [MainThread]: Using profiles dir at C:\Users\User\.dbt
+[0m18:51:05.286411 [info ] [MainThread]: Using profiles.yml file at C:\Users\User\.dbt\profiles.yml
+[0m18:51:05.288418 [info ] [MainThread]: Using dbt_project.yml file at C:\Users\User\WORKSPACE\PROJECTS\credit-risk-analytics\dbt_project.yml
+[0m18:51:05.289412 [info ] [MainThread]: Configuration:
+[0m18:51:05.293413 [info ] [MainThread]:   profiles.yml file [[31mERROR invalid[0m]
+[0m18:51:05.300415 [info ] [MainThread]:   dbt_project.yml file [[31mERROR not found[0m]
+[0m18:51:05.301412 [info ] [MainThread]: Required dependencies:
+[0m18:51:05.303419 [debug] [MainThread]: Executing "git --help"
+[0m18:51:05.381737 [debug] [MainThread]: STDOUT: "b"usage: git [-v | --version] [-h | --help] [-C <path>] [-c <name>=<value>]\n           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]\n           [-p | --paginate | -P | --no-pager] [--no-replace-objects] [--no-lazy-fetch]\n           [--no-optional-locks] [--no-advice] [--bare] [--git-dir=<path>]\n           [--work-tree=<path>] [--namespace=<name>] [--config-env=<name>=<envvar>]\n           <command> [<args>]\n\nThese are common Git commands used in various situations:\n\nstart a working area (see also: git help tutorial)\n   clone      Clone a repository into a new directory\n   init       Create an empty Git repository or reinitialize an existing one\n\nwork on the current change (see also: git help everyday)\n   add        Add file contents to the index\n   mv         Move or rename a file, a directory, or a symlink\n   restore    Restore working tree files\n   rm         Remove files from the working tree and from the index\n\nexamine the history and state (see also: git help revisions)\n   bisect     Use binary search to find the commit that introduced a bug\n   diff       Show changes between commits, commit and working tree, etc\n   grep       Print lines matching a pattern\n   log        Show commit logs\n   show       Show various types of objects\n   status     Show the working tree status\n\ngrow, mark and tweak your common history\n   backfill   Download missing objects in a partial clone\n   branch     List, create, or delete branches\n   commit     Record changes to the repository\n   merge      Join two or more development histories together\n   rebase     Reapply commits on top of another base tip\n   reset      Reset current HEAD to the specified state\n   switch     Switch branches\n   tag        Create, list, delete or verify a tag object signed with GPG\n\ncollaborate (see also: git help workflows)\n   fetch      Download objects and refs from another repository\n   pull       Fetch from and integrate with another repository or a local branch\n   push       Update remote refs along with associated objects\n\n'git help -a' and 'git help -g' list available subcommands and some\nconcept guides. See 'git help <command>' or 'git help <concept>'\nto read about a specific subcommand or concept.\nSee 'git help git' for an overview of the system.\n""
+[0m18:51:05.383536 [debug] [MainThread]: STDERR: "b''"
+[0m18:51:05.384555 [info ] [MainThread]:  - git [[32mOK found[0m]
+
+[0m18:51:05.386556 [info ] [MainThread]: Connection test skipped since no profile was found
+[0m18:51:05.388556 [info ] [MainThread]: [31m2 checks failed:[0m
+[0m18:51:05.389559 [info ] [MainThread]: Could not load dbt_project.yml
+Profile loading failed for the following reason:
+Runtime Error
+  Credentials in profile "coingecko_bitcoin", target "dev" invalid: Runtime Error
+    Could not find adapter type bigquery!
+
+Runtime Error
+  Credentials in profile "fintech_bootcamp", target "dev" invalid: Runtime Error
+    Could not find adapter type bigquery!
+
+
+[0m18:51:05.392557 [info ] [MainThread]: Project loading failed for the following reason:
+ project path <C:\Users\User\WORKSPACE\PROJECTS\credit-risk-analytics\dbt_project.yml> not found
+
+[0m18:51:05.395558 [debug] [MainThread]: Command `dbt debug` failed at 18:51:05.395558 after 0.56 seconds
+[0m18:51:05.396560 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002D28F718B10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002D288DEB750>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002D28F6D3790>]}
+[0m18:51:05.397559 [debug] [MainThread]: Flushing usage events
+[0m18:51:11.173890 [debug] [MainThread]: An error was encountered while trying to flush usage events

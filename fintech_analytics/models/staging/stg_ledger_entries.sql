@@ -5,29 +5,29 @@ with source as (
 renamed as (
     select
         -- IDs
-        entry_id,
-        loan_id,
-        
+        cast(entry_id as uuid)                       as entry_id,
+        cast(loan_id as uuid)                            as loan_id,
+
         -- Ledger Details
-        entry_type,
-        account as account_name,
-        amount as entry_amount,
-        
+        cast(entry_type as varchar)                       as entry_type,
+        cast(account as varchar)                           as account_name,
+        cast(amount as numeric)                            as entry_amount,
+
         -- Classify entry type
-        case
+        cast(case
             when entry_type = 'credit' then amount
             else 0
-        end as credit_amount,
-        
-        case
+        end as numeric) as credit_amount,
+
+        cast(case
             when entry_type = 'debit' then amount
             else 0
-        end as debit_amount,
-        
+        end as numeric) as debit_amount,
+
         -- Timestamps
-        created_at as entry_timestamp,
-        date(created_at) as entry_date,
-        
+        cast(created_at as timestamp) as entry_timestamp,
+        cast(date(created_at) as date) as entry_date,
+
         -- Metadata
         current_timestamp as dbt_loaded_at
         

@@ -1,28 +1,28 @@
-{{ config( materialized='view' ) }}
+{{ config(materialized='view') }}
 
 with source as (
-    select * from {{ source('bronze', 'customers') }}
+    select * 
+    from {{ source('bronze', 'customers') }}
 ),
 
-renamed as (
+typed as (
     select
         -- IDs
-        customer_id,
-        
+        cast(customer_id as uuid)                 as customer_id,
+
         -- Attributes
-        phone_number,
-        email,
-        bvn,
-        kyc_level,
-        status as customer_status,
-        
+        cast(phone_number as varchar)             as phone_number,
+        cast(email as varchar)                    as email,
+        cast(bvn as varchar)                      as bvn,
+        cast(kyc_level as smallint)               as kyc_level,
+        cast(status as varchar)                   as customer_status,
+
         -- Timestamps
-        created_at as customer_created_at,
-        
+        cast(created_at as timestamp)             as customer_created_at,
+
         -- Metadata
-        current_timestamp as dbt_loaded_at
-        
+        current_timestamp                         as dbt_loaded_at
     from source
 )
 
-select * from renamed
+select * from typed

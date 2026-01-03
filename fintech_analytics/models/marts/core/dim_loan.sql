@@ -17,11 +17,17 @@ decisions as (
     select * from {{ ref('stg_credit_decisions') }}
 ),
 
+customers as (
+    select * from {{ ref('dim_customer') }}
+),
+
 final as (
     select
         -- Surrogate key
         {{ dbt_utils.generate_surrogate_key(['l.loan_id']) }} as loan_key,
-        
+        -- Foreign keys
+        c.customer_key,
+
         -- Natural keys
         l.loan_id,
         l.customer_id,
@@ -76,7 +82,8 @@ final as (
         current_timestamp as dbt_updated_at
         
     from loans l
-    left join applications a on l.loan_id = a.application_id  -- Note: loan_id links to application_id
+    left join customers c on l.customer_id = c.customer_id
+    left join applications a on l.application_id = a.application_id  -- Note: loan_id links to application_id
     left join decisions d on a.application_id = d.application_id
 )
 

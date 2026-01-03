@@ -1,165 +1,150 @@
-# MIM Finance Credit Risk Analytics - Project Structure
+## Credit Risk Analytics Platform (Fintech Simulation) 🚧
+
+> **Status:** Analytics complete. Dashboards in progress.
+
+This project simulates a **production-grade fintech credit analytics stack**, focused on how lending businesses actually evaluate **risk, performance, and customer value**.
+
+The heavy lifting — modeling, analytics, and metrics — is already done.
+What remains is visualization and presentation.
+
+---
+
+## What’s Already Built ✅
+
+### 1. Vintage Analysis 👑
+
+Track loan performance **by origination cohort over time** — the gold standard in credit analytics.
+
+* Month-by-month cohort performance after origination
+* PAR30 / PAR60 / PAR90 deterioration curves
+* Apples-to-apples comparison:
+
+  * e.g. **Q1 2023 vs Q3 2024 loans at the same age**
+* Identifies underwriting drift and macro effects
+
+> This alone separates serious credit analysts from dashboard-only analysts.
+
+---
+
+### 2. Cohort Analysis 👥
+
+Customer behavior analysis across acquisition cohorts.
+
+* Retention curves by acquisition month
+* Repeat borrowing rates:
+
+  * % taking 2nd, 3rd, 4th loan
+* Lifetime loan volume by cohort
+
+Used to answer:
+
+* Are newer customers worse or better than older ones?
+* Is growth coming from churn or loyalty?
+
+---
+
+### 3. Portfolio Risk Metrics ⚠️
+
+Comprehensive portfolio-level risk monitoring.
+
+* PAR30 / PAR60 / PAR90 across:
+
+  * risk bands
+  * channels
+  * loan size buckets
+* Concentration risk:
+
+  * exposure to top 10 customers
+* Segment-level risk decomposition
+
+Built to mirror what **risk committees actually review**.
+
+---
+
+### 4. Customer Lifetime Value (CLV) 💰
+
+End-to-end customer economics.
+
+* Historical + projected future revenue
+* CAC and CLV:CAC ratios
+* Payback periods
+* Profitability segmentation
+
+Links **growth, risk, and finance** into one view.
+
+---
+
+### 5. Channel Performance 📊
+
+Full funnel and unit economics by acquisition channel.
+
+* Funnel:
+
+  * applications → approvals → disbursements
+* Unit economics:
+
+  * revenue per loan
+  * CAC
+  * LTV
+* Channel efficiency scoring
+
+Designed to answer:
+
+> “Which channels scale profitably — and which just grow volume?”
+
+---
+
+## Architecture Overview
 
 ```
-mim-credit-risk-analytics/
-│
-├── README.md                         # Portfolio-ready documentation
-├── requirements.txt                  # Python dependencies
-├── .gitignore                        # Git ignore rules
-├── docker-compose.yml                # PostgreSQL + pgAdmin setup
-├── Makefile                          # Common commands
-│
-├── data/
-│   ├── raw/                          # Raw generated data
-│   ├── processed/                    # Cleaned data
-│   └── synthetic_generator.py        # Data generation script
-│
-├── sql/
-│   ├── schema/
-│   │   ├── 01_create_database.sql
-│   │   ├── 02_create_tables.sql
-│   │   └── 03_create_indexes.sql
-│   └── queries/
-│       ├── portfolio_health.sql
-│       └── risk_analysis.sql
-│
-├── dbt_project/
-│   ├── dbt_project.yml
-│   ├── profiles.yml
-│   ├── models/
-│   │   ├── staging/
-│   │   │   ├── stg_customers.sql
-│   │   │   ├── stg_loans.sql
-│   │   │   └── stg_payments.sql
-│   │   ├── intermediate/
-│   │   │   ├── int_loan_performance.sql
-│   │   │   └── int_customer_behavior.sql
-│   │   └── marts/
-│   │       ├── fct_loans.sql
-│   │       ├── dim_customers.sql
-│   │       └── metrics/
-│   │           ├── portfolio_metrics.sql
-│   │           └── risk_segments.sql
-│   ├── macros/
-│   │   └── naira_calculations.sql
-│   └── tests/
-│       └── assert_positive_amounts.sql
-│
-├── notebooks/
-│   ├── 01_exploratory_data_analysis.ipynb
-│   ├── 02_feature_engineering.ipynb
-│   ├── 03_model_training.ipynb
-│   └── 04_model_evaluation.ipynb
-│
-├── src/
-│   ├── __init__.py
-│   ├── etl/
-│   │   ├── __init__.py
-│   │   ├── extract.py
-│   │   ├── transform.py
-│   │   └── load.py
-│   ├── models/
-│   │   ├── __init__.py
-│   │   ├── train.py
-│   │   ├── predict.py
-│   │   └── evaluate.py
-│   └── utils/
-│       ├── __init__.py
-│       ├── database.py
-│       └── config.py
-│
-├── app/
-│   ├── streamlit_app.py              # Main dashboard
-│   ├── pages/
-│   │   ├── 1_Portfolio_Health.py
-│   │   ├── 2_Risk_Analysis.py
-│   │   ├── 3_Predictive_Models.py
-│   │   └── 4_Customer_Segments.py
-│   └── utils/
-│       └── charts.py
-│
-├── api/
-│   ├── main.py                       # FastAPI application
-│   ├── routes/
-│   │   ├── predictions.py
-│   │   └── metrics.py
-│   └── models/
-│       └── schemas.py
-│
-├── tests/
-│   ├── test_etl.py
-│   ├── test_models.py
-│   └── test_api.py
-│
-├── docs/
-│   ├── business_context.md
-│   ├── technical_architecture.md
-│   ├── data_dictionary.md
-│   └── model_documentation.md
-│
-└── dashboards/
-    ├── power_bi/
-    │   └── mim_credit_risk.pbix
-    └── exports/
-        └── data_for_powerbi.csv
+Postgres (OLTP-style source data)
+        ↓
+Bronze (raw, append-only)
+        ↓
+Silver (cleaned, standardized)
+        ↓
+Intermediate (ephemeral dbt models)
+        ↓
+Gold (facts & dimensions)
+        ↓
+Analytics layer (risk, cohorts, CLV, vintages)
+        ↓
+BI dashboards (in progress)
 ```
 
-## Key Components
+---
 
-### 1. Data Generation (`data/synthetic_generator.py`)
-- Creates realistic Nigerian loan dataset
-- 50,000+ customers, 100,000+ loans, 500,000+ payment records
-- Includes demographics, mobile money patterns, alternative data
+## Tooling
 
-### 2. Database (`sql/`)
-- Star schema design
-- Optimized indexes for analytical queries
-- Data quality constraints
+* **PostgreSQL** – source + analytics warehouse
+* **dbt** – transformations, tests, and data modeling
+* **Power BI** – dashboards *(in progress)*
 
-### 3. dbt Project (`dbt_project/`)
-- Staging: Raw data cleaning
-- Intermediate: Business logic
-- Marts: Analytics-ready tables
-- Tests: Data quality validation
+dbt is used as an **analytics engineering framework**, not just a SQL runner.
 
-### 4. ML Pipeline (`src/models/`)
-- Feature engineering
-- Model training (multiple algorithms)
-- Prediction API
-- Model evaluation & monitoring
+---
 
-### 5. Dashboards (`app/`)
-- Streamlit: Interactive ML app
-- Power BI: Executive dashboards
-- Real-time risk monitoring
+## What’s Still in Progress 🚧
 
-### 6. API (`api/`)
-- FastAPI REST endpoints
-- Credit scoring service
-- Model predictions
+* Power BI dashboards for:
 
-## Tech Stack
+  * portfolio health
+  * risk trends
+  * growth & unit economics
+* Final polish and documentation
+* Visual diagrams
 
-**Data Engineering:**
-- PostgreSQL (database)
-- Python (ETL)
-- Docker (containerization)
+The analytics layer is stable; remaining work is presentation.
 
-**Analytics Engineering:**
-- dbt (transformations)
-- SQL (queries)
+---
 
-**ML Engineering:**
-- scikit-learn, XGBoost, LightGBM
-- pandas, numpy
-- SHAP (explainability)
+## Why This Project Exists
 
-**Visualization:**
-- Streamlit (web app)
-- Power BI (dashboards)
-- Plotly (interactive charts)
+To demonstrate:
 
-**DevOps:**
-- Git/GitHub (version control)
-- Docker Compose (orchestration)
-- pytest (testing)
+* Real-world **credit analytics**, not toy KPIs
+* Strong data modeling and testing discipline
+* Business-first metrics used in fintech risk, growth, and finance teams
+
+This is not a “learn SQL” project.
+It’s a **how fintech analytics actually works** project.

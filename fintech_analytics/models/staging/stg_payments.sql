@@ -5,19 +5,19 @@ with source as (
 renamed as (
     select
         -- IDs
-        payment_id,
-        loan_id,
-        
+        cast(payment_id as uuid)                       as payment_id,
+        cast(loan_id as uuid)                           as loan_id,
+
         -- Payment Details
-        amount as payment_amount,
-        channel as payment_channel,
-        status as payment_status,
-        reference as payment_reference,
+        cast(amount as numeric)                         as payment_amount,
+        cast(channel as varchar)                        as payment_channel,
+        cast(status as varchar)                         as payment_status,
+        cast(reference as varchar)                      as payment_reference,
         
         -- Timestamps
-        paid_at as payment_timestamp,
-        date(paid_at) as payment_date,
-        
+        cast(paid_at as timestamp) as payment_timestamp,
+        cast(date(paid_at) as date) as payment_date,
+
         -- Metadata
         current_timestamp as dbt_loaded_at
         

@@ -48,12 +48,12 @@ models:
         +schema: data_quality
         +tags: ['data_quality']
 
-snapshots:
-  fintech_analytics:
-    +target_schema: snapshots
-    +strategy: timestamp
-    +unique_key: customer_id
-    +updated_at: updated_at
+# snapshots:
+#   fintech_analytics:
+#     +target_schema: snapshots
+#     +strategy: timestamp
+#     +unique_key: customer_id
+#     +updated_at: updated_at
 
 tests:
   fintech_analytics:
