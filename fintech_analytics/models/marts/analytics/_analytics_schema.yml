@@ -8,13 +8,20 @@ models:
     columns:
       - name: vintage_month
         description: Month when loans were originated (YYYY-MM format)
+        tests:
+          - not_null
       - name: months_on_book
         description: Number of months since loan disbursement
+        tests:
+          - not_null
       - name: par_30
         description: Portfolio at Risk 30+ days (% of outstanding balance)
       - name: dpd_30_plus_rate
         description: Percentage of loans 30+ days past due
-      
+      - name: total_loans
+        tests:
+          - not_null
+
   - name: customer_cohort_analysis
     description: |
       Customer cohort analysis tracking retention, repeat borrowing, and lifetime value
@@ -22,13 +29,17 @@ models:
     columns:
       - name: cohort_month
         description: Month when customers were acquired
+        tests:
+          - not_null
       - name: months_since_acquisition
         description: Months since customer first signed up
+        tests:
+          - not_null
       - name: retention_rate
         description: Percentage of cohort still active
       - name: repeat_borrower_rate
         description: Percentage of cohort who took 2+ loans
-      
+
   - name: portfolio_risk_metrics
     description: |
       Comprehensive portfolio risk metrics including PAR, delinquency rates, and
@@ -36,23 +47,33 @@ models:
     columns:
       - name: metric_segment
         description: Type of segmentation (Total, By Risk Band, By Channel, etc.)
+        tests:
+          - not_null
+      - name: segment_value
+        description: Segment member value
+        tests:
+          - not_null
       - name: par_30
         description: Portfolio at Risk 30+ days
       - name: dpd_30_plus_rate
         description: Delinquency rate for loans 30+ days past due
-      
+
   - name: customer_lifetime_value
     description: |
       Customer lifetime value calculation including historical revenue, projected
       future value, CAC, and CLV:CAC ratios for profitability analysis
     columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
       - name: total_clv_discounted
         description: Discounted customer lifetime value
       - name: clv_to_cac_ratio
         description: Ratio of CLV to customer acquisition cost (should be >3:1)
       - name: cac_payback_period_months
         description: Months required to recover customer acquisition cost
-      
+
   - name: channel_performance
     description: |
       End-to-end channel performance including application funnel, loan performance,
@@ -60,6 +81,12 @@ models:
     columns:
       - name: channel
         description: Application/acquisition channel (app, ussd, agent)
+        tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['app', 'ussd', 'agent']
       - name: approval_rate
         description: Application approval rate
       - name: avg_clv_to_cac_ratio

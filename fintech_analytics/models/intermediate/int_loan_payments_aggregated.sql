@@ -80,13 +80,7 @@ final as (
             2
         ) as payment_completion_pct,
         
-        case
-            when ss.max_days_past_due = 0 then 'Current'
-            when ss.max_days_past_due <= 30 then 'DPD 1-30'
-            when ss.max_days_past_due <= 60 then 'DPD 31-60'
-            when ss.max_days_past_due <= 90 then 'DPD 61-90'
-            else 'DPD 90+'
-        end as delinquency_bucket
+        {{ delinquency_bucket('ss.max_days_past_due') }} as delinquency_bucket
         
     from loans l
     left join payment_summary ps on l.loan_id = ps.loan_id

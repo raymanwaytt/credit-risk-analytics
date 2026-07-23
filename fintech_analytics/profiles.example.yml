@@ -1,0 +1,25 @@
+# Copy to ~/.dbt/profiles.yml (or set DBT_PROFILES_DIR) and fill in credentials.
+fintech_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      user: postgres
+      password: postgres
+      port: 5432
+      dbname: credit_risk_analytics
+      schema: analytics_dev
+      threads: 4
+      keepalives_idle: 0
+      search_path: public
+
+    prod:
+      type: postgres
+      host: localhost
+      user: postgres
+      password: postgres
+      port: 5432
+      dbname: credit_risk_analytics
+      schema: analytics
+      threads: 8

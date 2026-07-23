@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: dim_customer
-    description: Customer dimension with profile and lifetime metrics
+    description: Current-state (Type 1) customer dimension with profile and lifetime metrics
     columns:
       - name: customer_key
         description: Surrogate key for customer dimension
@@ -14,9 +14,38 @@ models:
         tests:
           - unique
           - not_null
+      - name: customer_segment
+        description: Behavioral segment based on lifetime loan count
+      - name: customer_risk_status
+        description: Current risk posture (Delinquent, Active Good Standing, Paid Off, No Loans)
+
+  - name: dim_customer_scd
+    description: >
+      SCD Type 2 customer dimension sourced from customer_profile_snapshot.
+      Tracks historical profile versions with valid_from / valid_to windows.
+    columns:
+      - name: customer_scd_key
+        description: Surrogate key for a customer version
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Natural customer identifier
+        tests:
+          - not_null
+      - name: valid_from
+        description: Version effective start timestamp
+        tests:
+          - not_null
+      - name: valid_to
+        description: Version effective end timestamp (null = current)
+      - name: is_current
+        description: True for the currently effective version
+        tests:
+          - not_null
 
   - name: dim_date
-    description: Date dimension covering 2022-2025
+    description: Date dimension covering 2022-2026 (calendar + Nigeria fiscal year helpers)
     columns:
       - name: date_key
         description: Integer date key (YYYYMMDD format)
@@ -30,7 +59,7 @@ models:
           - not_null
 
   - name: dim_loan
-    description: Loan dimension with product and performance attributes
+    description: Loan dimension with product, credit, and performance attributes
     columns:
       - name: loan_key
         description: Surrogate key for loan dimension
@@ -42,3 +71,161 @@ models:
         tests:
           - unique
           - not_null
+      - name: customer_key
+        description: FK to dim_customer
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: disbursement_month
+        description: Vintage month cohort (YYYY-MM)
+      - name: delinquency_bucket
+        description: Current delinquency bucket
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Current', 'DPD 1-30', 'DPD 31-60', 'DPD 61-90', 'DPD 90+']
+
+  - name: fact_loan_applications
+    description: Application and underwriting fact at application grain
+    columns:
+      - name: application_key
+        tests:
+          - unique
+          - not_null
+      - name: application_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: requested_amount
+        tests:
+          - not_null
+      - name: decision_timestamp
+        tests:
+          - timeline_consistency:
+              arguments:
+                earlier_column: application_timestamp
+      - name: credit_score
+        tests:
+          - risk_band_accuracy:
+              arguments:
+                band_column: risk_band
+
+  - name: fact_loans
+    description: Loan performance fact at loan grain (current snapshot measures)
+    columns:
+      - name: loan_key
+        tests:
+          - unique
+          - not_null
+      - name: loan_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: disbursement_date_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: principal_amount
+        tests:
+          - not_null
+      - name: outstanding_balance
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                strictly: false
+      - name: is_dpd_30_plus
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: credit_score
+        tests:
+          - risk_band_accuracy:
+              arguments:
+                band_column: risk_band
+
+  - name: fact_payments
+    description: Payment event fact matched to nearest schedule installment
+    columns:
+      - name: payment_key
+        tests:
+          - unique
+          - not_null
+      - name: payment_id
+        tests:
+          - unique
+          - not_null
+      - name: loan_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_loan')
+                field: loan_key
+      - name: payment_amount
+        tests:
+          - not_null
+      - name: payment_date_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+  - name: fact_loan_balance_daily
+    description: >
+      Daily outstanding balance and DPD fact enabling true vintage deterioration
+      and risk-committee time series. Grain is loan_id × as_of_date.
+    columns:
+      - name: loan_balance_daily_key
+        tests:
+          - unique
+          - not_null
+      - name: loan_id
+        tests:
+          - not_null
+      - name: as_of_date
+        tests:
+          - not_null
+      - name: as_of_date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: outstanding_balance
+        tests:
+          - not_null
+      - name: days_past_due
+        tests:
+          - not_null
+      - name: delinquency_bucket
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Current', 'DPD 1-30', 'DPD 31-60', 'DPD 61-90', 'DPD 90+']
+      - name: is_dpd_30_plus
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]

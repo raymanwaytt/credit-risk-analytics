@@ -5,154 +5,172 @@
     )
 }}
 
+/*
+    Vintage analysis from daily balances.
+    Each loan contributes to every months-on-book bucket it reaches,
+    using point-in-time outstanding balance and DPD at that MOB.
+*/
+
 with loans as (
-    select * from {{ ref('fact_loans') }}
-),
-
-dates as (
-    select * from {{ ref('dim_date') }}
-),
-
--- Create vintage cohorts
-vintage_cohorts as (
     select
         loan_id,
         customer_id,
         disbursement_date,
-        disbursement_month,
-        disbursement_quarter,
-        disbursement_year,
+        {{ get_vintage_cohort('disbursement_date', 'month') }} as vintage_month,
+        {{ get_vintage_cohort('disbursement_date', 'quarter') }} as vintage_quarter,
+        {{ get_vintage_cohort('disbursement_date', 'year') }} as vintage_year,
         principal_amount,
         total_repayment_amount,
+        loan_status
+    from {{ ref('dim_loan') }}
+),
+
+daily as (
+    select
+        loan_id,
+        as_of_date,
+        months_on_book,
         outstanding_balance,
-        loan_status,
-        delinquency_bucket,
-        max_days_past_due,
+        days_past_due,
         is_dpd_30_plus,
         is_dpd_60_plus,
         is_dpd_90_plus,
-        loan_age_days,
-        
-        -- Calculate Month on Book (MOB)
-        floor(loan_age_days / 30.0)::int as months_on_book
-        
-    from loans
+        loan_status as status_as_of
+    from {{ ref('fact_loan_balance_daily') }}
 ),
 
--- Aggregate by vintage and MOB
+-- Pick one representative as-of row per loan × MOB (month anniversary / last day in bucket)
+mob_points as (
+    select
+        d.*,
+        row_number() over (
+            partition by d.loan_id, d.months_on_book
+            order by d.as_of_date desc
+        ) as rn
+    from daily d
+),
+
+vintage_cohorts as (
+    select
+        l.loan_id,
+        l.customer_id,
+        l.disbursement_date,
+        l.vintage_month,
+        l.vintage_quarter,
+        l.vintage_year,
+        l.principal_amount,
+        l.total_repayment_amount,
+        l.loan_status,
+        m.months_on_book,
+        m.as_of_date,
+        m.outstanding_balance,
+        m.days_past_due,
+        m.is_dpd_30_plus,
+        m.is_dpd_60_plus,
+        m.is_dpd_90_plus
+    from loans l
+    inner join mob_points m
+        on l.loan_id = m.loan_id
+    where m.rn = 1
+),
+
 vintage_performance as (
     select
-        disbursement_month as vintage_month,
-        disbursement_quarter as vintage_quarter,
-        disbursement_year as vintage_year,
+        vintage_month,
+        vintage_quarter,
+        vintage_year,
         months_on_book,
-        
-        -- Portfolio counts
+
         count(distinct loan_id) as total_loans,
         count(distinct customer_id) as total_customers,
-        
-        -- Portfolio amounts
+
         sum(principal_amount) as total_principal_disbursed,
         sum(outstanding_balance) as total_outstanding_balance,
-        
-        -- Repayment metrics
+
         avg(outstanding_balance * 100.0 / nullif(principal_amount, 0)) as avg_outstanding_pct,
-        
-        -- Delinquency metrics
+
         sum(case when is_dpd_30_plus = 1 then 1 else 0 end) as loans_dpd_30_plus,
         sum(case when is_dpd_60_plus = 1 then 1 else 0 end) as loans_dpd_60_plus,
         sum(case when is_dpd_90_plus = 1 then 1 else 0 end) as loans_dpd_90_plus,
-        
+
         sum(case when is_dpd_30_plus = 1 then outstanding_balance else 0 end) as balance_dpd_30_plus,
         sum(case when is_dpd_60_plus = 1 then outstanding_balance else 0 end) as balance_dpd_60_plus,
         sum(case when is_dpd_90_plus = 1 then outstanding_balance else 0 end) as balance_dpd_90_plus,
-        
-        -- Delinquency rates
+
         round(
-            sum(case when is_dpd_30_plus = 1 then 1 else 0 end) * 100.0 / 
-            nullif(count(*), 0), 
+            sum(case when is_dpd_30_plus = 1 then 1 else 0 end) * 100.0 /
+            nullif(count(*), 0),
             2
         ) as dpd_30_plus_rate,
-        
+
         round(
-            sum(case when is_dpd_60_plus = 1 then 1 else 0 end) * 100.0 / 
-            nullif(count(*), 0), 
+            sum(case when is_dpd_60_plus = 1 then 1 else 0 end) * 100.0 /
+            nullif(count(*), 0),
             2
         ) as dpd_60_plus_rate,
-        
+
         round(
-            sum(case when is_dpd_90_plus = 1 then 1 else 0 end) * 100.0 / 
-            nullif(count(*), 0), 
+            sum(case when is_dpd_90_plus = 1 then 1 else 0 end) * 100.0 /
+            nullif(count(*), 0),
             2
         ) as dpd_90_plus_rate,
-        
-        -- Portfolio at Risk (PAR)
+
         round(
-            sum(case when is_dpd_30_plus = 1 then outstanding_balance else 0 end) * 100.0 / 
-            nullif(sum(outstanding_balance), 0), 
+            sum(case when is_dpd_30_plus = 1 then outstanding_balance else 0 end) * 100.0 /
+            nullif(sum(outstanding_balance), 0),
             2
         ) as par_30,
-        
+
         round(
-            sum(case when is_dpd_60_plus = 1 then outstanding_balance else 0 end) * 100.0 / 
-            nullif(sum(outstanding_balance), 0), 
+            sum(case when is_dpd_60_plus = 1 then outstanding_balance else 0 end) * 100.0 /
+            nullif(sum(outstanding_balance), 0),
             2
         ) as par_60,
-        
+
         round(
-            sum(case when is_dpd_90_plus = 1 then outstanding_balance else 0 end) * 100.0 / 
-            nullif(sum(outstanding_balance), 0), 
+            sum(case when is_dpd_90_plus = 1 then outstanding_balance else 0 end) * 100.0 /
+            nullif(sum(outstanding_balance), 0),
             2
         ) as par_90,
-        
-        -- Average DPD
-        avg(max_days_past_due) as avg_days_past_due,
-        max(max_days_past_due) as max_days_past_due_in_vintage,
-        
-        -- Status distribution
+
+        avg(days_past_due) as avg_days_past_due,
+        max(days_past_due) as max_days_past_due_in_vintage,
+
         sum(case when loan_status = 'active' then 1 else 0 end) as active_loans,
         sum(case when loan_status = 'closed' then 1 else 0 end) as closed_loans,
         sum(case when loan_status = 'defaulted' then 1 else 0 end) as defaulted_loans
-        
+
     from vintage_cohorts
-    group by 
-        disbursement_month,
-        disbursement_quarter,
-        disbursement_year,
+    group by
+        vintage_month,
+        vintage_quarter,
+        vintage_year,
         months_on_book
 ),
 
--- Calculate cumulative metrics
 vintage_cumulative as (
     select
         *,
-        
-        -- Cumulative delinquency (loans that have EVER been DPD 30+)
         max(dpd_30_plus_rate) over (
-            partition by vintage_month 
-            order by months_on_book 
+            partition by vintage_month
+            order by months_on_book
             rows between unbounded preceding and current row
         ) as cumulative_dpd_30_plus_rate,
-        
         max(dpd_60_plus_rate) over (
-            partition by vintage_month 
-            order by months_on_book 
+            partition by vintage_month
+            order by months_on_book
             rows between unbounded preceding and current row
         ) as cumulative_dpd_60_plus_rate,
-        
         max(dpd_90_plus_rate) over (
-            partition by vintage_month 
-            order by months_on_book 
+            partition by vintage_month
+            order by months_on_book
             rows between unbounded preceding and current row
         ) as cumulative_dpd_90_plus_rate,
-        
-        -- Vintage maturity indicator
         case
             when months_on_book >= 12 then 'Mature'
             when months_on_book >= 6 then 'Maturing'
             else 'Early'
         end as vintage_maturity_stage
-        
     from vintage_performance
 ),
 
@@ -163,51 +181,32 @@ final as (
         vintage_year,
         months_on_book,
         vintage_maturity_stage,
-        
-        -- Volume metrics
         total_loans,
         total_customers,
         total_principal_disbursed,
         total_outstanding_balance,
         avg_outstanding_pct,
-        
-        -- Delinquency counts
         loans_dpd_30_plus,
         loans_dpd_60_plus,
         loans_dpd_90_plus,
-        
-        -- Delinquency balances
         balance_dpd_30_plus,
         balance_dpd_60_plus,
         balance_dpd_90_plus,
-        
-        -- Delinquency rates (point-in-time)
         dpd_30_plus_rate,
         dpd_60_plus_rate,
         dpd_90_plus_rate,
-        
-        -- Portfolio at Risk
         par_30,
         par_60,
         par_90,
-        
-        -- Cumulative delinquency rates
         cumulative_dpd_30_plus_rate,
         cumulative_dpd_60_plus_rate,
         cumulative_dpd_90_plus_rate,
-        
-        -- DPD metrics
         avg_days_past_due,
         max_days_past_due_in_vintage,
-        
-        -- Status counts
         active_loans,
         closed_loans,
         defaulted_loans,
-        
-        -- Metadata
         current_timestamp as dbt_updated_at
-        
     from vintage_cumulative
 )
 

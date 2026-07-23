@@ -154,6 +154,13 @@ models:
         description: Model-generated credit score
         tests:
           - not_null
+          - risk_band_accuracy:
+              arguments:
+                band_column: risk_band
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 300
+                max_value: 850
       - name: risk_band
         description: Risk classification based on credit score
         tests:
@@ -164,6 +171,8 @@ models:
         description: Version of credit model used
       - name: decision_timestamp
         description: When decision was made
+        tests:
+          - not_null
 
   - name: stg_loans
     description: Disbursed loans with calculated payment fields

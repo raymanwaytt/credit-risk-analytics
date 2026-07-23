@@ -1,150 +1,104 @@
-## Credit Risk Analytics Platform (Fintech Simulation) 🚧
+# Credit Risk Analytics Platform
 
-> **Status:** Analytics complete. Dashboards in progress.
+Production-style fintech credit analytics stack: synthetic lending data, medallion landing SQL, and a tested dbt warehouse for **risk, vintage performance, customer value, and channel economics**.
 
-This project simulates a **production-grade fintech credit analytics stack**, focused on how lending businesses actually evaluate **risk, performance, and customer value**.
-
-The heavy lifting — modeling, analytics, and metrics — is already done.
-What remains is visualization and presentation.
+> **Status:** Analytics + data-quality layer complete. BI dashboards still optional/next.
 
 ---
 
-## What’s Already Built ✅
+## What’s in the repo
 
-### 1. Vintage Analysis 👑
+### 1. Vintage analysis
+Loan performance by origination cohort and months-on-book, including PAR30/60/90 curves.
 
-Track loan performance **by origination cohort over time** — the gold standard in credit analytics.
+### 2. Cohort analysis
+Acquisition-cohort retention, repeat borrowing, and lifetime volume.
 
-* Month-by-month cohort performance after origination
-* PAR30 / PAR60 / PAR90 deterioration curves
-* Apples-to-apples comparison:
+### 3. Portfolio risk metrics
+PAR and delinquency by risk band, channel, loan size, plus concentration signals.
 
-  * e.g. **Q1 2023 vs Q3 2024 loans at the same age**
-* Identifies underwriting drift and macro effects
+### 4. Customer lifetime value
+Historical + projected revenue, CAC, CLV:CAC, and payback.
 
-> This alone separates serious credit analysts from dashboard-only analysts.
+### 5. Channel performance
+Funnel (apply → approve → disburse) and unit economics by channel.
 
----
-
-### 2. Cohort Analysis 👥
-
-Customer behavior analysis across acquisition cohorts.
-
-* Retention curves by acquisition month
-* Repeat borrowing rates:
-
-  * % taking 2nd, 3rd, 4th loan
-* Lifetime loan volume by cohort
-
-Used to answer:
-
-* Are newer customers worse or better than older ones?
-* Is growth coming from churn or loyalty?
+### 6. Production scaffolding
+- Macros for DPD, vintage cohorts, schema naming, delinquency buckets
+- SCD Type 2 customer profiles via dbt snapshot + `dim_customer_scd`
+- Daily loan balances (`fact_loan_balance_daily`) for true time-series risk
+- Generic + singular tests, stored failures
+- Data-quality marts (orphans, timeline violations, scorecard)
 
 ---
 
-### 3. Portfolio Risk Metrics ⚠️
+## Architecture
 
-Comprehensive portfolio-level risk monitoring.
-
-* PAR30 / PAR60 / PAR90 across:
-
-  * risk bands
-  * channels
-  * loan size buckets
-* Concentration risk:
-
-  * exposure to top 10 customers
-* Segment-level risk decomposition
-
-Built to mirror what **risk committees actually review**.
-
----
-
-### 4. Customer Lifetime Value (CLV) 💰
-
-End-to-end customer economics.
-
-* Historical + projected future revenue
-* CAC and CLV:CAC ratios
-* Payback periods
-* Profitability segmentation
-
-Links **growth, risk, and finance** into one view.
-
----
-
-### 5. Channel Performance 📊
-
-Full funnel and unit economics by acquisition channel.
-
-* Funnel:
-
-  * applications → approvals → disbursements
-* Unit economics:
-
-  * revenue per loan
-  * CAC
-  * LTV
-* Channel efficiency scoring
-
-Designed to answer:
-
-> “Which channels scale profitably — and which just grow volume?”
-
----
-
-## Architecture Overview
-
+```text
+Postgres bronze (OLTP-style CSVs)
+        ↓
+dbt staging (typed / renamed)
+        ↓
+intermediate (ephemeral)
+        ↓
+core dims & facts (+ daily balances, SCD2)
+        ↓
+analytics marts + DQ views
+        ↓
+BI dashboards (optional next step)
 ```
-Postgres (OLTP-style source data)
-        ↓
-Bronze (raw, append-only)
-        ↓
-Silver (cleaned, standardized)
-        ↓
-Intermediate (ephemeral dbt models)
-        ↓
-Gold (facts & dimensions)
-        ↓
-Analytics layer (risk, cohorts, CLV, vintages)
-        ↓
-BI dashboards (in progress)
-```
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)  
+Metric dictionary: [docs/METRICS.md](docs/METRICS.md)  
+Runbook: [docs/RUNBOOK.md](docs/RUNBOOK.md)
 
 ---
 
 ## Tooling
 
-* **PostgreSQL** – source + analytics warehouse
-* **dbt** – transformations, tests, and data modeling
-* **Power BI** – dashboards *(in progress)*
-
-dbt is used as an **analytics engineering framework**, not just a SQL runner.
-
----
-
-## What’s Still in Progress 🚧
-
-* Power BI dashboards for:
-
-  * portfolio health
-  * risk trends
-  * growth & unit economics
-* Final polish and documentation
-* Visual diagrams
-
-The analytics layer is stable; remaining work is presentation.
+| Tool | Role |
+|---|---|
+| PostgreSQL | Source + analytics warehouse |
+| dbt Core | Transforms, tests, docs, snapshots |
+| dbt_utils / dbt_expectations | Helpers + optional expectation tests |
+| Python (`scripts/synthetic_generator.py`) | Synthetic OLTP data generation |
+| Power BI / any BI | Presentation layer (not checked in) |
 
 ---
 
-## Why This Project Exists
+## Quick start
 
-To demonstrate:
+1. Load bronze tables from `data/oltp_raw` using `sql/bronze/`.
+2. Configure a dbt profile named `fintech_analytics` (see `fintech_analytics/profiles.example.yml`).
+3. From `fintech_analytics/`:
 
-* Real-world **credit analytics**, not toy KPIs
-* Strong data modeling and testing discipline
-* Business-first metrics used in fintech risk, growth, and finance teams
+```bash
+dbt deps
+dbt snapshot
+dbt build
+```
 
-This is not a “learn SQL” project.
-It’s a **how fintech analytics actually works** project.
+4. Explore marts in schemas `core`, `analytics`, and `data_quality`.
+
+---
+
+## Repository layout
+
+```text
+data/oltp_raw/          Synthetic source extracts
+sql/bronze|silver/      Landing DDL / load helpers
+scripts/                Data generator + EDA notebook
+fintech_analytics/      dbt project
+docs/                   Architecture + metric definitions
+```
+
+---
+
+## Why this project exists
+
+To demonstrate real credit analytics practice — not toy KPIs:
+
+- Cohort/vintage thinking risk teams actually use
+- Conformed dimensional modeling with tests
+- Explicit data-quality exception marts
+- Clear metric definitions for stakeholder review

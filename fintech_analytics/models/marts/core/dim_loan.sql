@@ -74,9 +74,9 @@ final as (
         end as tenure_category,
         
         -- Vintage (cohort) identification
-        to_char(l.disbursement_date, 'YYYY-MM') as disbursement_month,
-        to_char(l.disbursement_date, 'YYYY-"Q"Q') as disbursement_quarter,
-        extract(year from l.disbursement_date) as disbursement_year,
+        {{ get_vintage_cohort('l.disbursement_date', 'month') }} as disbursement_month,
+        {{ get_vintage_cohort('l.disbursement_date', 'quarter') }} as disbursement_quarter,
+        {{ get_vintage_cohort('l.disbursement_date', 'year') }} as disbursement_year,
         
         -- Metadata
         current_timestamp as dbt_updated_at

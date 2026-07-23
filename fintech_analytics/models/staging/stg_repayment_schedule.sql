@@ -16,17 +16,13 @@ renamed as (
         cast(principal_due + interest_due as numeric) as total_due,
 
         -- Calculate if overdue
-        cast(case
-            when due_date < current_date then true
-            else false
-        end as boolean) as is_overdue,
+        cast(
+            {{ calculate_days_past_due('due_date') }} > 0
+            as boolean
+        ) as is_overdue,
 
         -- Days past due (if applicable)
-        cast(case
-            when due_date < current_date 
-            then current_date - due_date
-            else 0
-        end as int) as days_past_due,
+        cast({{ calculate_days_past_due('due_date') }} as int) as days_past_due,
 
         -- Metadata
         current_timestamp as dbt_loaded_at
