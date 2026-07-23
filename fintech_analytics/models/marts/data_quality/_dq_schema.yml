@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: dq_orphaned_records
+    description: >
+      Referential integrity exceptions where child records point to missing parents
+      across customers, applications, decisions, loans, payments, schedule, and ledger.
+    columns:
+      - name: check_name
+        description: Named integrity check
+        tests:
+          - not_null
+      - name: record_id
+        description: Identifier of the orphaned child record
+        tests:
+          - not_null
+      - name: orphan_key
+        description: Foreign key value that failed the lookup
+        tests:
+          - not_null
+
+  - name: dq_timeline_violations
+    description: >
+      Timeline / chronology violations such as decisions before applications or
+      payments before disbursement.
+    columns:
+      - name: check_name
+        description: Named timeline check
+        tests:
+          - not_null
+      - name: entity_id
+        description: Business entity identifier involved in the violation
+        tests:
+          - not_null
+      - name: issue_detail
+        description: Human-readable explanation of the violation
+        tests:
+          - not_null
+
+  - name: dq_metric_summary
+    description: >
+      Rolled-up data quality scorecard across orphan, timeline, reconciliation,
+      and volume observability metrics.
+    columns:
+      - name: dq_domain
+        description: Quality domain (orphaned_records, timeline_violations, reconciliation, volume)
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['orphaned_records', 'timeline_violations', 'reconciliation', 'volume']
+      - name: metric_name
+        description: Specific metric within the domain
+        tests:
+          - not_null
+      - name: failure_count
+        description: Count of failing records (or row count for volume metrics)
+        tests:
+          - not_null
+      - name: dq_status
+        description: pass / warn / fail / info
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['pass', 'warn', 'fail', 'info']

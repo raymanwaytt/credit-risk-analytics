@@ -48,18 +48,19 @@ models:
         +schema: data_quality
         +tags: ['data_quality']
 
-# snapshots:
-#   fintech_analytics:
-#     +target_schema: snapshots
-#     +strategy: timestamp
-#     +unique_key: customer_id
-#     +updated_at: updated_at
+snapshots:
+  fintech_analytics:
+    +target_schema: snapshots
+    +tags: ['snapshot']
 
 tests:
-  fintech_analytics:
-    +store_failures: true
-    +schema: test_failures
+  +store_failures: true
+  +schema: test_failures
 
 vars:
   current_date: "{{ modules.datetime.date.today() }}"
   lookback_days: 365
+  risk_band_low_threshold: 700
+  risk_band_medium_threshold: 600
+  schedule_reconciliation_tolerance: 1.00
+  payment_overpay_tolerance_pct: 5

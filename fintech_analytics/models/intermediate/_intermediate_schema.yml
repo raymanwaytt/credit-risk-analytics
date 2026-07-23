@@ -3,6 +3,58 @@ version: 2
 models:
   - name: int_loan_payments_aggregated
     description: Loan-level aggregation of payments vs schedule with delinquency calculations
-    
+    columns:
+      - name: loan_id
+        description: Loan natural key
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+      - name: outstanding_balance
+        tests:
+          - not_null
+      - name: payment_completion_pct
+        description: Percent of expected schedule amount paid
+      - name: delinquency_bucket
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Current', 'DPD 1-30', 'DPD 31-60', 'DPD 61-90', 'DPD 90+']
+
   - name: int_customer_loan_history
     description: Customer-level aggregation of all loan activity and behavior metrics
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: total_applications
+        tests:
+          - not_null
+      - name: total_loans
+        tests:
+          - not_null
+
+  - name: int_loan_performance_metrics
+    description: >
+      Loan-grain performance bridge combining payment aggregation, installment progress,
+      payment velocity, delinquency severity, and payment-vs-ledger reconciliation.
+    columns:
+      - name: loan_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+      - name: delinquency_severity
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['None', 'Early', 'Moderate', 'High', 'Severe']
+      - name: is_payment_ledger_reconciled
+        description: True when abs(ledger credits - successful payments) <= 1.00
+        tests:
+          - not_null

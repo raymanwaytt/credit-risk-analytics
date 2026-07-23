@@ -48,7 +48,7 @@ current_portfolio as (
 overall_metrics as (
     select
         'Total Portfolio' as metric_segment,
-        null as segment_value,
+        'All' as segment_value,
         
         count(*) as total_loans,
         count(distinct customer_id) as total_customers,
